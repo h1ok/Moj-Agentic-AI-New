@@ -64,8 +64,13 @@ class MainAgent:
             
             if confidence < 0.5:
                 print(f"[DEBUG MainAgent] LOW confidence ({confidence}) — falling back to AI")
-                # لا ترجع رد تلقائي - دع الوكيل يتعامل مع الطلب
-                return None
+                return {
+                    "success": False,
+                    "message": "عذرًا، لم أفهم طلبك بشكل كافٍ. جرّب إعادة الصياغة أو اذكر المنصة المطلوبة مثل: X أو الترندات.",
+                    "intent_result": intent_result,
+                    "agent": None,
+                    "conversation_id": conversation_id
+                }
             
             # توجيه للوكيل المناسب
             if intent in self.TREND_INTENTS:

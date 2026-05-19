@@ -247,7 +247,10 @@ class TelegramService:
             db=db,
         )
 
-        response_message = agent_result.get("message") or "عذرًا، لم أتمكن من معالجة رسالتك الآن."
+        if not isinstance(agent_result, dict):
+            response_message = "عذرًا، لم أتمكن من معالجة رسالتك الآن. حاول إعادة الصياغة."
+        else:
+            response_message = agent_result.get("message") or "عذرًا، لم أتمكن من معالجة رسالتك الآن."
         self._send_message(bot_token, integration.chat_id, response_message)
         integration.last_error = None
         integration.last_connected_at = datetime.utcnow()

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import axios from 'axios'
 import ChatInterface from './components/ChatInterface'
 import Sidebar from './components/Sidebar'
 import Login from './pages/Login'
@@ -22,10 +23,43 @@ function App() {
 
   // Check if user is logged in (from localStorage)
   useEffect(() => {
+    const savedToken = localStorage.getItem('token')
     const savedUser = localStorage.getItem('user')
-    if (savedUser) {
-      setUser(JSON.parse(savedUser))
+    if (!savedToken || !savedUser) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      setUser(null)
+      return
     }
+
+    const restoreSession = async () => {
+      try {
+        const response = await axios.get('/api/auth/me', {
+          headers: {
+            Authorization: `Bearer ${savedToken}`
+          }
+        })
+
+        const currentUser = response.data
+        const userData = {
+          id: currentUser.id,
+          email: currentUser.email,
+          name: currentUser.name || currentUser.email?.split('@')[0],
+          profile_picture: currentUser.profile_picture,
+          is_admin: currentUser.is_admin || false,
+          is_active: currentUser.is_active || true
+        }
+
+        setUser(userData)
+        localStorage.setItem('user', JSON.stringify(userData))
+      } catch (error) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        setUser(null)
+      }
+    }
+
+    restoreSession()
   }, [])
 
   const handleLogin = (userData) => {
@@ -40,6 +74,7 @@ function App() {
 
   const handleLogout = () => {
     setUser(null)
+    localStorage.removeItem('token')
     localStorage.removeItem('user')
   }
 

@@ -1,7 +1,10 @@
+aiosignal==1.4.0
+aiohttp==3.13.5
 alembic==1.18.0
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.12.1
+apscheduler==3.11.2
 autogen-agentchat==0.7.5
 autogen-core==0.7.5
 bcrypt==5.0.0

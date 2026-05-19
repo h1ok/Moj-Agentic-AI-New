@@ -245,6 +245,11 @@ async def websocket_endpoint(websocket: WebSocket):
                     metadata={"attachment": attachment} if attachment else None,
                     db=db
                 )
+                if not isinstance(agent_result, dict):
+                    agent_result = {
+                        "success": False,
+                        "message": "عذرًا، لم أتمكن من معالجة طلبك الآن. حاول إعادة الصياغة.",
+                    }
                 
                 await manager.send_message({
                     "type": "typing",
